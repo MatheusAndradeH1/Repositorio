@@ -1,0 +1,9 @@
+Projeto da disciplina de Programação Orientada a Objetos II
+Faculdade de Tecnologia - Universidade Estadual de Campinas
+Prof. Dr. André Franceschi de Angelis
+
+Alunos:
+Lucas Marques Gomes - 237484
+Matheus Ribeiro de Andrade - 221534
+Miguel Gomes Fecchio - 187871
+Ryan Pavini - 236799

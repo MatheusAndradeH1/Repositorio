@@ -1,0 +1,5 @@
+Sobre o servidor de votação:
+
+Em "Votos apurados", é possível ver o progresso da votação e quantos votos restam para ela ser finalizada
+Em "Pergunta", é possível ver o tema da votação
+Em "Resultados", é possível acompanhar os resultados parciais (ou finais) da votação

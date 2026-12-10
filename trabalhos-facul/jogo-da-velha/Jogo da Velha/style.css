@@ -1,0 +1,63 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Comic Sans MS', sans-serif;
+    background-color: #fff6b2;
+    color: #333;
+    text-align: center;
+}
+
+header {
+    background-color: #ffdd57;
+    color: #333;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+header h1 {
+    font-size: 2.5rem;
+}
+
+main {
+    max-width: 600px;
+    margin: auto;
+}
+
+#jogo table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+#jogo td {
+    width: 33%;
+    height: 100px;
+    border: 2px solid #333;
+    font-size: 2rem;
+    text-align: center;
+    cursor: pointer;
+    background-color: #fffa8c;
+}
+
+#vez, #mensagem {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+#resetar {
+    padding: 10px 20px;
+    font-size: 1rem;
+    background-color: #ffdd57;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    color: #333;
+}
+
+#resetar:hover {
+    background-color: #ffca28;
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Alunos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <aside>
+        <ul>
+            <li><a href="cadastro.html">Cadastrar Aluno</a></li>
+            <li><a href="exibir_alunos.html">Exibir Alunos</a></li>
+        </ul>
+    </aside>
+    <main>
+        <h1>Alunos Cadastrados</h1>
+        <?php
+        if (file_exists('alunos.txt')) {
+            $alunos = unserialize(file_get_contents('alunos.txt'));
+            usort($alunos, function ($a, $b) {
+                return $a['ra'] <=> $b['ra'];
+            });
+            echo "<table border='1'>";
+            echo "<tr><th>Nome</th><th>RA</th><th>Sexo</th><th>Idade</th><th>Endereço</th><th>Telefone</th><th>Email</th></tr>";
+            foreach ($alunos as $aluno) {
+                echo "<tr>";
+                echo "<td>{$aluno['nome']}</td>";
+                echo "<td>{$aluno['ra']}</td>";
+                echo "<td>{$aluno['sexo']}</td>";
+                echo "<td>{$aluno['idade']}</td>";
+                echo "<td>{$aluno['endereco']}</td>";
+                echo "<td>{$aluno['telefone']}</td>";
+                echo "<td>{$aluno['email']}</td>";
+                echo "</tr>";
+            }
+            echo "</table>";
+        } else {
+            echo "<p>Nenhum aluno cadastrado.</p>";
+        }
+        ?>
+    </main>
+</body>
+</html>

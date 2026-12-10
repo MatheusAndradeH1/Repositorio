@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campo Minado</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <h1 class="title">Campo Minado</h1>
+        <div class="back-to-menu-left2">
+            <a href="Desconectar.html" class="back-button">Desconectar</a>
+        </div>
+        <div class="back-to-menu-center2">
+            <a href="EditarDados.html" class="back-button">Editar Informações</a>
+        </div>
+        <div class="back-to-menu-right2">
+            <a href="Ranking.html" class="back-button">Ranking</a>
+            <div class="back-to-menu-left">
+                <a href="Menu.html" class="back-button">Voltar ao Menu Inicial</a>
+            </div>
+        </div>
+    </header>
+
+    <div id="game-container">
+
+        <!-- Contador de tempo para o modo Rivotril -->
+        <div id="timer-container" class="hidden">
+            <h3>Tempo restante: <span id="timer">60</span> segundos</h3>
+        </div>
+
+        <div id="game-settings">
+            <label for="rows">Linhas:</label>
+            <input type="number" id="rows" value="10" min="2" max="20">
+            <label for="columns">Colunas:</label>
+            <input type="number" id="columns" value="10" min="2" max="20">
+            <label for="bombs">Bombas:</label>
+            <input type="number" id="bombs" value="15" min="1" max="100">
+            <button id="start-game">Iniciar Jogo</button>
+        </div>
+        <div id="grid-container"></div>
+
+        <div><button id="cheat-button">Trapaça</button></div>
+    </div>
+
+    <div id="message-overlay" class="hidden">
+        <div id="message-box">
+            <p id="message-text"></p>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

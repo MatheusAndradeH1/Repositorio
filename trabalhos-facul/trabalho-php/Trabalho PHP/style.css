@@ -1,0 +1,90 @@
+/* Definindo um esquema de cores amarelo estilo SUSY */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #FFFCF0; /* Tom de amarelo claro */
+    color: #333;
+    margin: 0;
+}
+
+aside {
+    width: 200px;
+    background-color: #FFD700; /* Amarelo vivo */
+    padding: 20px;
+    position: fixed;
+    height: 100%;
+}
+
+aside ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+aside ul li a {
+    display: block;
+    padding: 10px;
+    color: #333;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+aside ul li a:hover {
+    background-color: #FFEB3B; /* Tom de amarelo mais claro */
+}
+
+main {
+    margin-left: 220px; /* Espaço para o menu fixo */
+    padding: 20px;
+}
+
+h1 {
+    color: #333;
+}
+
+form label {
+    display: block;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+form input, form select, form button {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border: 1px solid #CCC;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+form button {
+    background-color: #FFD700; /* Amarelo vivo */
+    color: #333;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+form button:hover {
+    background-color: #FFEB3B;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table, th, td {
+    border: 1px solid #DDD;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background-color: #FFD700; /* Amarelo no cabeçalho */
+}
+
+tr:nth-child(even) {
+    background-color: #FFF9C4; /* Amarelo bem claro para as linhas pares */
+}

@@ -1,0 +1,450 @@
+/* Estilos gerais */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #d3d3d3; /* Cinza mais claro */
+    font-family: 'Comic Sans MS', 'Bubblegum Sans', cursive; /* Estilo Bubble */
+    height: 100vh;
+    margin: 0;
+}
+
+/* Cabeçalho */
+.header {
+    width: 100%;
+    background-color: #ffd700; /* Fundo amarelo no cabeçalho */
+    padding: 20px 0;
+    text-align: center;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    position: fixed; /* Fixa o cabeçalho no topo */
+    top: 0;
+    left: 0;
+    z-index: 1000; /* Garante que o cabeçalho fique acima de outros elementos */
+}
+
+/* Espaço abaixo do cabeçalho para o conteúdo */
+.main-content {
+    margin-top: 100px; /* Espaço suficiente abaixo do cabeçalho fixo */
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Menu Inicial */
+.menu-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.menu-balloon {
+    width: 250px;
+    height: 120px;
+    background-color: #ffd700; /* Amarelo */
+    color: #000; /* Letras pretas */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    font-size: 24px;
+    cursor: pointer;
+    transition: transform 0.3s ease-in-out;
+    text-decoration: none; 
+}
+
+.menu-balloon:hover {
+    transform: scale(1.1);
+}
+
+/* Página de Regras */
+.rules-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+}
+
+.rules-content {
+    background-color: rgba(255, 215, 0, 0.8); /* Amarelo com leve transparência */
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    max-width: 600px;
+    text-align: center;
+    margin-top: 10px; /* Espaço de 1 cm (10px) entre o cabeçalho e a caixa de texto */
+}
+
+.rules-content h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+.rules-content p {
+    font-size: 18px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.back-to-menu-left {
+    position: fixed;
+    top: 20px; /* Espaço do topo da página */
+    left: 20px; /* Espaço da lateral esquerda */
+    z-index: 1000; /* Garante que o botão fique acima de outros elementos */
+}
+
+.back-to-menu-center {
+    position: fixed;
+    top: 20px; /* Espaço do topo da página */
+    left: 200px; /* Espaço da lateral esquerda */
+    z-index: 1000; /* Garante que o botão fique acima de outros elementos */
+}
+
+.back-to-menu-right {
+    position: fixed;
+    top: 20px; /* Espaço do topo da página */
+    left: 420px; /* Espaço da lateral esquerda */
+    z-index: 1000; /* Garante que o botão fique acima de outros elementos */
+}
+
+.back-to-menu-left2 {
+    position: fixed;
+    top: 20px; /* Espaço do topo da página */
+    right: 40px; /* Espaço da lateral esquerda */
+    z-index: 1000; /* Garante que o botão fique acima de outros elementos */
+}
+
+.back-to-menu-center2 {
+    position: fixed;
+    top: 20px; /* Espaço do topo da página */
+    right: 200px; /* Espaço da lateral esquerda */
+    z-index: 1000; /* Garante que o botão fique acima de outros elementos */
+}
+
+.back-to-menu-right2 {
+    position: fixed;
+    top: 20px; /* Espaço do topo da página */
+    right: 420px; /* Espaço da lateral esquerda */
+    z-index: 1000; /* Garante que o botão fique acima de outros elementos */
+}
+
+.back-button {
+    background-color: #000; /* Amarelo */
+    color: #ffd700; /* Letras pretas */
+    padding: 10px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 18px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.back-button:hover {
+    background-color: #ffb700; /* Amarelo mais escuro */
+    transform: scale(1.05);
+}
+
+/* Página de Ranking */
+.ranking-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+}
+
+.ranking-content {
+    background-color: rgba(255, 215, 0, 0.8);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    max-width: 600px;
+    text-align: center;
+}
+
+.ranking-content h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+.ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ranking-table th, .ranking-table td {
+    border: 1px solid #000;
+    padding: 10px;
+    text-align: center;
+}
+
+.ranking-table th {
+    background-color: #ffd700;
+}
+
+.ranking-table tbody tr {
+    background-color: #e0e0e0; /* Cinza claro */
+}
+
+.ranking-table tbody tr:nth-child(even) {
+    background-color: #f2f2f2; /* Fundo cinza mais claro para as linhas pares */
+}
+
+/* Container de formulário */
+.container {
+    background-color: rgba(255, 215, 0, 0.8); /* Amarelo com leve transparência */
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+}
+
+/* Estilo dos títulos */
+.container h1 {
+    color: #0a0a23;
+    margin-bottom: 10px;
+    font-size: 2rem; /* Tamanho do título */
+}
+
+/* Parágrafos */
+.container p {
+    color: #000;
+    margin-bottom: 30px;
+    font-size: 18px;
+}
+
+/* Grupos de input */
+.input-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.input-group label {
+    font-size: 18px;
+    color: #000;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+}
+
+/* Botões */
+button {
+    background-color: #a5a4a0;
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 18px;
+    margin-top: 10px;
+    transition: transform 0.3s ease-in-out, background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #b5995a;
+    transform: scale(1.05);
+}
+
+/* Links para navegação entre login e registro */
+.login-link, .signup-link {
+    margin-top: 20px;
+    font-size: 16px;
+    color: #000;
+}
+
+.login-link a, .signup-link a {
+    color: #0011ff;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.login-link a:hover, .signup-link a:hover {
+    text-decoration: underline;
+    color: #ffb400;
+}
+
+
+/* Estilo tela de seleção de modalidade */
+
+.mode-selection {
+    text-align: center;
+    margin-top: 50px;
+}
+
+.mode-selection h2 {
+    font-size: 28px;
+    margin-bottom: 30px;
+    color: #333;
+}
+
+.mode-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+.mode-btn {
+    background-color: #ffd700;
+    color: #000;
+    padding: 20px 40px;
+    font-size: 20px;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.mode-btn:hover {
+    background-color: #f0c200;
+    transform: scale(1.05);
+}
+
+/* Jogo */
+.game-settings {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.game-settings label {
+    margin-right: 10px;
+}
+
+#game-board {
+    display: grid;
+    gap: 5px;
+    justify-content: center;
+}
+
+.cell {
+    width: 40px;
+    height: 40px;
+    background-color: #ffdb00;
+    border: 1px solid #555;
+    text-align: center;
+    line-height: 40px;
+    cursor: pointer;
+}
+
+.cell.safe {
+    background-color: #e0e0e0;
+}
+
+.cell.bomb {
+    background-color: red;
+}
+
+#game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+}
+
+#game-settings {
+    background-color: rgba(255, 235, 59, 0.8);
+    padding: 20px;
+    border-radius: 10px;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+#game-settings label, #game-settings input {
+    font-size: 1.2em;
+    margin: 0 5px;
+}
+
+#game-settings input {
+    width: 60px;
+    padding: 5px;
+    border-radius: 5px;
+    border: 2px solid #000;
+    text-align: center;
+}
+
+#start-game {
+    background-color: #000;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1.2em;
+    cursor: pointer;
+    border-radius: 5px;
+    margin-left: 10px;
+}
+
+#grid-container {
+    display: grid;
+    margin-top: 20px;
+}
+
+.cell {
+    width: 30px;
+    height: 30px;
+    display: inline-block;
+    border: 1px solid #dc1e1e;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 18px;
+    line-height: 30px;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.3s ease;
+}
+
+.cell.revealed {
+    background-color: #f1f1f1;
+    border: 1px solid #ddd;
+    pointer-events: none;
+}
+
+.cell.flagged {
+    background-color: #ffeb3b;
+}
+
+.cell.flagged::after {
+    content: '🚩';
+    font-size: 18px;
+}
+.cell.revealed.bomb {
+    background-color: red;
+    content: '💣';
+}
+
+footer {
+    background-color: #ffeb3b;
+    text-align: center;
+    padding: 10px 0;
+    color: #000;
+}
+
+#score-panel {
+    position: absolute;
+    right: 20px;
+    top: 100px; 
+    padding: 10px;
+    border: 1px solid #000;
+    background-color: #ffdb00;
+}

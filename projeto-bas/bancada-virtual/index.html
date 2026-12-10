@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bancada virtual BAS</title>
+<meta name="claude:search" content="Bancada virtual que simula um Arduino acionando um motor brushless (BLDC) por uma ponte H trifásica com drivers IR2101 e lógica de proteção AND/NOT. A pessoa liga o motor, gira o potenciômetro, injeta um curto e observa os sinais de gate num osciloscópio, a corrente, a velocidade e o monitor serial. Parece um painel de instrumento de laboratório com tela de osciloscópio escura.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* VOICE: bancada de laboratório, direta, técnica, sem enfeite.
+   IDEA: um painel de instrumento: osciloscópio, motor, chaves e potenciômetro.
+   PICTURE: o motor com as bobinas acesas por estado e o osciloscópio com os 6 gates e a corrente.
+   COLOUR and TYPE: carcaça cinza-claro, tela escura, canais amarelo/ciano/magenta como num osciloscópio; Barlow Condensed nos rótulos.
+   LAYOUT: motor e leituras à esquerda, osciloscópio à direita, controles e serial embaixo; empilha no celular. */
+:root{color-scheme:light dark;--bg:light-dark(#E3E5E0,#181B19);--ink:light-dark(#1B1F1C,#E9ECE7);--panel:light-dark(#F4F5F1,#232724);--mut:light-dark(#555D57,#A4ACA6);--line:light-dark(#C9CCC5,#353A36);--vcc:#E2701F;--gnd:#2F6FDE;--scr:#0D1210;--warn:light-dark(#B3261E,#FF8A80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1,h2,h3,.lbl,button,select{font-family:'Barlow Condensed',Arial,sans-serif}
+h1{font-size:clamp(32px,4vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:24px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.motor{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#svg{width:100%;max-width:340px;margin:0 auto;display:block}
+.reads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.r{background:var(--bg);border-radius:8px;padding:8px 10px}
+.r .lbl{font-size:14px;color:var(--mut);display:block}
+.r b{font:600 22px/1.2 'Barlow Condensed',Arial,sans-serif;white-space:nowrap}
+.state{font:600 20px 'Barlow Condensed',Arial,sans-serif;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.state.bad{color:var(--warn)}
+.fig{position:relative;min-height:380px;border-radius:8px;overflow:hidden;background:var(--scr)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig.small{min-height:170px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.row .lbl{font-size:16px;color:var(--mut)}
+select,button{font-size:17px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gnd);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg)}
+button.danger{border-color:var(--warn);color:var(--warn)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 20px}
+.ctl label{display:block}
+.ctl .lbl{font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-family:'JetBrains Mono',monospace;font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--vcc)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:17px}
+.chk input{width:22px;height:22px;accent-color:var(--vcc)}
+pre{font:13px/1.5 'JetBrains Mono',monospace;background:var(--scr);color:#BFE8C8;border-radius:8px;padding:12px;margin:0;height:220px;overflow:auto;white-space:pre-wrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin-top:8px}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.over{position:absolute;inset:0;display:none;place-items:center;background:rgba(13,18,16,.82);color:#FFB4A8;text-align:center;padding:20px;font:600 22px/1.3 'Barlow Condensed',Arial,sans-serif}
+.over.show{display:grid}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:20px}
+.notes ul{margin:0;padding-left:20px}.notes li{margin:4px 0}
+.small{font-size:14px;color:var(--mut)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.reads{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Bancada virtual: Arduino, ponte H e motor brushless</h1>
+<p class="sub">Roda a lógica do <code>bas_brushless_6passos.ino</code> sobre um modelo da ponte trifásica com IR2101, lógica AND/NOT e um motor BLDC. Modelo comportamental para conferir a lógica, não substitui LTspice ou Simulink.</p>
+
+<div class="grid">
+<section class="card motor" aria-label="Motor">
+<svg id="svg" viewBox="0 0 320 320" role="img" aria-label="Motor visto de frente: bobinas das fases A, B e C e o rotor">
+<circle cx="160" cy="160" r="150" fill="none" stroke="var(--line)" stroke-width="14"/>
+<g id="coils"></g>
+<g id="rotor"><circle cx="160" cy="160" r="70" fill="var(--bg)" stroke="var(--mut)" stroke-width="2"/>
+<path d="M160 90 A70 70 0 0 1 160 230 Z" fill="var(--ink)"/>
+<text x="196" y="167" fill="var(--bg)" font-size="22" font-weight="700" text-anchor="middle" font-family="Barlow Condensed">N</text>
+<text x="124" y="167" fill="var(--ink)" font-size="22" font-weight="700" text-anchor="middle" font-family="Barlow Condensed">S</text></g>
+<g id="cmdv"><line x1="160" y1="160" x2="290" y2="160" stroke="var(--vcc)" stroke-width="3" stroke-dasharray="6 5"/></g>
+</svg>
+<div class="legend"><span><i class="sw" style="background:var(--vcc)"></i>fase no VCC (+)</span><span><i class="sw" style="background:var(--gnd)"></i>fase no GND (−)</span><span><i class="sw" style="background:var(--line)"></i>desligada</span><span><i class="sw" style="background:var(--vcc);height:2px"></i>tracejado: campo comandado</span></div>
+<div class="state" id="state">—</div>
+<div class="reads">
+<div class="r"><span class="lbl">Passo</span><b id="rStep">—</b></div>
+<div class="r"><span class="lbl">PWM (duty)</span><b id="rDuty">—</b></div>
+<div class="r"><span class="lbl">Período do passo</span><b id="rPer">—</b></div>
+<div class="r"><span class="lbl">rpm comandado</span><b id="rCmd">—</b></div>
+<div class="r"><span class="lbl">rpm real</span><b id="rRpm">—</b></div>
+<div class="r"><span class="lbl">Corrente</span><b id="rI">—</b></div>
+<div class="r"><span class="lbl">Perdas de passo</span><b id="rSlip">0</b></div>
+<div class="r"><span class="lbl">Curtos bloqueados</span><b id="rBlk">0</b></div>
+<div class="r"><span class="lbl">Tempo simulado</span><b id="rT">0</b></div>
+</div>
+<p class="small">Rotor desenhado como 2 polos, no ângulo elétrico. O motor real tem 7 pares de polos e gira 7 vezes mais devagar que o desenho.</p>
+</section>
+
+<section class="card" aria-label="Osciloscópio">
+<div class="row"><h2 style="margin:0 auto 0 0">Osciloscópio</h2>
+<label class="lbl" for="win">Janela</label>
+<select id="win"><option value="200">0,2 ms</option><option value="2000">2 ms</option><option value="20000" selected>20 ms</option><option value="200000">200 ms</option></select>
+<button id="pause" type="button">Pausar</button></div>
+<div class="fig" id="scopeBox"><canvas id="scope" aria-label="Sinais de gate AH, AL, BH, BL, CH, CL e corrente da fase"></canvas><div class="over" id="over"></div></div>
+<div class="legend"><span><i class="sw" style="background:#F2D21B"></i>fase A</span><span><i class="sw" style="background:#29C5E6"></i>fase B</span><span><i class="sw" style="background:#E35BC0"></i>fase C</span><span><i class="sw" style="background:#7CE38B"></i>corrente</span><span>H = chave de cima, L = chave de baixo (depois da lógica AND/NOT)</span></div>
+<label class="chk"><input type="checkbox" id="trig"> Parar a tela numa comutação (use com 0,2 ms para ver o dead-time)</label>
+<h2 style="margin-top:12px">Velocidade</h2>
+<div class="fig small"><canvas id="spd" aria-label="rpm comandado e rpm real nos últimos 2 segundos simulados"></canvas></div>
+<div class="legend"><span><i class="sw" style="background:var(--vcc)"></i>comandado pelo código</span><span><i class="sw" style="background:#E9ECE7"></i>real do rotor</span><span>últimos 2 s simulados</span></div>
+</section>
+</div>
+
+<div class="grid">
+<section class="card" aria-label="Controles">
+<h2>Controles</h2>
+<div class="row">
+<button id="en" type="button" class="on">Pino 8: motor liberado</button>
+<button id="inj" type="button" class="danger">Injetar bug: AH e AL juntos</button>
+<button id="reset" type="button">Reiniciar</button>
+</div>
+<div class="ctl">
+<label><span class="lbl">Potenciômetro A0 <output id="potO">400</output></span><input type="range" id="pot" min="0" max="1023" value="400"></label>
+<label><span class="lbl">Carga no eixo <output id="loadO">0 mN·m</output></span><input type="range" id="load" min="0" max="30" value="0"></label>
+<label><span class="lbl">Velocidade da simulação</span>
+<select id="spdSel"><option value="0.01">1/100 do tempo real</option><option value="0.05" selected>1/20 do tempo real</option><option value="0.2">1/5 do tempo real</option><option value="1">Tempo real</option></select></label>
+<div>
+<label class="chk"><input type="checkbox" id="teste"> MODO_TESTE 1 (no arquivo vem ligado)</label>
+<label class="chk"><input type="checkbox" id="prot" checked> Lógica AND/NOT montada</label>
+</div>
+</div>
+</section>
+<section class="card" aria-label="Monitor serial">
+<h2>Monitor serial, 115200</h2>
+<pre id="ser" aria-live="off"></pre>
+</section>
+</div>
+
+<div class="notes">
+<section><h2>O que testar</h2><ul>
+<li>Ligue o MODO_TESTE: um passo por segundo, igual aos LEDs. Confira que H e L da mesma fase nunca sobem juntos.</li>
+<li>Janela de 0,2 ms com a tela parada na comutação: aparece o intervalo de 5 µs com tudo desligado (dead-time).</li>
+<li>Injete o bug com a lógica AND/NOT ligada e depois desligada. É o que queimou a ponte.</li>
+<li>Gire o potenciômetro rápido ou ponha carga: o rotor pode perder o passo, porque o código roda em malha aberta.</li>
+</ul></section>
+<section><h2>Modelo usado (valores supostos)</h2><ul class="small">
+<li>Fonte 12 V. Fase: R = 1 Ω, L = 0,5 mH. Ke = 0,01 V/(rad/s). 7 pares de polos.</li>
+<li>Inércia 3×10⁻⁶ kg·m², atrito viscoso 2×10⁻⁵ N·m·s. Força contraeletromotriz trapezoidal.</li>
+<li>PWM de 32 µs no lado alto. Passo de simulação de 1 µs. loop() a cada 120 µs (tempo do analogRead).</li>
+<li>Diodos ideais no roda-livre. Sem perdas de chaveamento nem tempo de subida do MOSFET.</li>
+<li>Troque pelos dados do seu motor quando tiver o datasheet.</li>
+</ul></section>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TAB=[[1,2,0],[1,0,2],[0,1,2],[2,1,0],[2,0,1],[0,2,1]]; // 0 desligada, 1 VCC, 2 GND
+const NM=['OFF','VCC','GND'];
+const C={DEAD:5,DMIN:20,DMAX:230,DAL:40,TAL:300000,PPART:20000,PMAX:20000,PMIN:1500,PP:7,LOOP:120};
+const M={V:12,R:1,L:0.5e-3,Ke:0.01,pp:7,J:3e-6,B:2e-5};
+const PH=[0,2*Math.PI/3,4*Math.PI/3], dt=1e-6, N=400000, TAU=2*Math.PI;
+const gBuf=new Uint8Array(N), iBuf=new Float32Array(N);
+const amap=(x,a,b,c,d)=>Math.trunc((x-a)*(d-c)/(b-a))+c;
+const F=x=>Math.max(-1,Math.min(1,2*Math.sin(x)));
+const wrap=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
+let S, paused=false, speed=0.05, dirty=true;
+const set={en:true,pot:400,load:0,teste:false,prot:true};
+function init(){S={t:0,parado:true,passo:0,per:C.PPART,ult:0,block:0,nextLoop:0,lastPrint:0,lastTest:0,
+ ph:[0,0,0],pl:[0,0,0],pend:null,duty:0,src:-1,sink:-1,step:-1,gH:[0,0,0],gL:[0,0,0],
+ inj:0,blkLogged:true,blocked:0,I:0,w:0,th:0,cmd:0,slips:0,burnt:null,align:false,commT:[],hist:[],ser:[]};
+ gBuf.fill(0);iBuf.fill(0);
+ out(`[bancada] Código carregado com MODO_TESTE ${set.teste?1:0}`);
+ out(set.teste?'MODO TESTE: 1 passo por segundo':'MODO MOTOR');}
+function out(s){S.ser.push(`[${(S.t/1000).toFixed(1).padStart(8)} ms] ${s}`);if(S.ser.length>300)S.ser.shift();dirty=true}
+function off(){S.ph=[0,0,0];S.pl=[0,0,0]}
+function aplica(p,d,align){off();S.pend={at:S.t+C.DEAD,p,d,align};S.block=Math.max(S.block,S.t+C.DEAD+2);S.commT.push(S.t);if(S.commT.length>64)S.commT.shift()}
+function applyPend(){const {p,d,align}=S.pend;S.pend=null;
+ for(let f=0;f<3;f++){const e=TAB[p][f];S.ph[f]=e===1?d:0;S.pl[f]=e===2?1:0}
+ S.src=TAB[p].indexOf(1);S.sink=TAB[p].indexOf(2);S.step=p;S.duty=d;
+ const tg=(150+60*p)*Math.PI/180, te=M.pp*S.th;
+ if(align)S.cmd=te+wrap(tg-te);else S.cmd+=wrap(tg-S.cmd);}
+function loopTeste(){
+ if(!set.en){off();return}
+ if(S.t-S.lastTest<1e6)return;
+ S.lastTest=S.t;aplica(S.passo,128,true);
+ out(`Passo ${S.passo+1}: `+TAB[S.passo].map((e,f)=>'ABC'[f]+'='+NM[e]).join(' '));
+ S.passo=(S.passo+1)%6;}
+function loopMotor(){
+ if(!set.en){off();S.parado=true;return}
+ const alvo=amap(set.pot,0,1023,C.PMAX,C.PMIN), duty=amap(set.pot,0,1023,C.DMIN,C.DMAX);
+ if(S.parado){S.passo=0;aplica(0,C.DAL,true);S.block=S.t+C.DEAD+C.TAL;S.per=C.PPART;S.ult=S.block;S.parado=false;S.nextLoop=S.block;return}
+ if(S.t-S.ult>=S.per){S.ult=S.t;S.passo=(S.passo+1)%6;aplica(S.passo,duty,false);
+  const aj=Math.max(Math.floor(S.per/50),1);
+  if(S.per>alvo+aj)S.per-=aj;else if(S.per+aj<alvo)S.per+=aj;}
+ const ms=Math.floor(S.t/1000);
+ if(ms-S.lastPrint>=500){S.lastPrint=ms;const rpm=Math.floor(60000000/(6*S.per*C.PP));out(`duty=${duty} periodo_us=${S.per} rpm~${rpm}`)}}
+function mcu(){
+ if(S.pend&&S.t>=S.pend.at)applyPend();
+ if(S.t<S.block||S.t<S.nextLoop)return;
+ S.nextLoop=S.t+(set.teste?10:C.LOOP);
+ set.teste?loopTeste():loopMotor();}
+function gates(){const pw=S.t%32;let blk=false;
+ for(let f=0;f<3;f++){const h=S.ph[f];let H=h>=255?1:(h>0&&pw*255<h*32?1:0),L=S.pl[f];
+  if(S.t<S.inj&&f===0){H=1;L=1}
+  if(H&&L){if(set.prot){blk=true;H=0;L=0}else if(!S.burnt){S.burnt={f,t:S.t};out(`[bancada] CURTO na fase ${'ABC'[f]}: chave de cima e de baixo ligadas juntas. Ponte queimada.`)}}
+  S.gH[f]=H;S.gL[f]=L;}
+ if(blk&&!S.blkLogged){S.blkLogged=true;S.blocked++;out('[bancada] A lógica AND/NOT bloqueou AH e AL juntos: nenhuma chave da fase A conduziu.')}}
+function plant(){
+ if(S.burnt){S.I=60;return}
+ const te=M.pp*S.th;let T=0;
+ if(S.src>=0){const Fs=F(te-PH[S.src]),Fk=F(te-PH[S.sink]),hs=S.gH[S.src],ls=S.gL[S.sink];
+  const on=hs&&ls, V=on?M.V:(ls?-0.7:-M.V), e=M.Ke*S.w*(Fs-Fk);
+  S.I+=(V-2*M.R*S.I-e)/(2*M.L)*dt; if(!on&&S.I<0)S.I=0;
+  T=M.Ke*S.I*(Fs-Fk);}
+ const ld=set.load/1000;
+ if(Math.abs(S.w)<1e-3&&Math.abs(T)<=ld)S.w=0;
+ else S.w+=(T-M.B*S.w-ld*Math.sign(S.w||T))/M.J*dt;
+ S.th+=S.w*dt;}
+function rec(){const k=S.t%N,g=S.gH,l=S.gL;
+ gBuf[k]=g[0]|l[0]<<1|g[1]<<2|l[1]<<3|g[2]<<4|l[2]<<5;iBuf[k]=S.I;
+ if(S.t%1000===0){
+  const run=!set.teste&&set.en&&!S.parado&&!S.burnt;
+  if(run&&S.t>S.ult-S.per){const d=S.cmd-M.pp*S.th;if(d>Math.PI){S.slips++;S.cmd-=TAU}else if(d<-Math.PI){S.slips++;S.cmd+=TAU}}
+  S.hist.push([run&&S.t>=S.block?60000000/(6*S.per*C.PP):0,S.w*60/TAU]);if(S.hist.length>2000)S.hist.shift();}}
+function step(){mcu();gates();plant();rec();S.t++}
+
+/* desenho */
+const svgNS='http://www.w3.org/2000/svg',coils=[];
+for(let k=0;k<6;k++){const f=k%3,a=PH[f]+(k>2?Math.PI:0),g=document.createElementNS(svgNS,'g');
+ const x=160+118*Math.cos(a),y=160-118*Math.sin(a),deg=-a*180/Math.PI;
+ g.innerHTML=`<rect x="${x-20}" y="${y-30}" width="40" height="60" rx="6" transform="rotate(${deg+90} ${x} ${y})"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="700" font-family="Barlow Condensed">${'ABC'[f]}${k>2?'′':''}</text>`;
+ $('coils').appendChild(g);coils.push({g,f,neg:k>2});}
+function stateOf(f){if(S.burnt)return 0;if(S.gH[f]||(S.ph[f]>0))return 1;if(S.gL[f])return 2;return 0}
+function drawMotor(){
+ for(const c of coils){let s=stateOf(c.f);if(c.neg&&s)s=3-s;
+  const r=c.g.firstChild,t=c.g.lastChild;
+  r.setAttribute('fill',s===1?'var(--vcc)':s===2?'var(--gnd)':'var(--line)');
+  t.setAttribute('fill',s?'#fff':'var(--mut)');}
+ const re=M.pp*S.th-Math.PI;$('rotor').setAttribute('transform',`rotate(${-re*180/Math.PI} 160 160)`);
+ const on=S.src>=0&&(S.ph.some(v=>v)||S.pl.some(v=>v));
+ $('cmdv').style.display=on?'':'none';
+ $('cmdv').setAttribute('transform',`rotate(${-(S.cmd-Math.PI)*180/Math.PI} 160 160)`);}
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,W=Math.round(r.width*d),H=Math.round(r.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}return [cv.getContext('2d'),W,H,d]}
+const CC=['#F2D21B','#F2D21B','#29C5E6','#29C5E6','#E35BC0','#E35BC0'],NMS=['AH','AL','BH','BL','CH','CL'];
+function drawScope(){
+ const [x,W,H,d]=fit($('scope'));x.fillStyle='#0D1210';x.fillRect(0,0,W,H);
+ const win=+$('win').value;let end=S.t;
+ if($('trig').checked)for(let k=S.commT.length-1;k>=0;k--){const c=S.commT[k]+0.25*win;if(c<=S.t){end=c;break}}
+ const start=end-win,L=40*d,PW=W-L,spp=win/PW,lh=H/8;
+ x.strokeStyle='rgba(255,255,255,.09)';x.lineWidth=1;
+ for(let i=0;i<=10;i++){const gx=Math.round(L+i*PW/10)+.5;x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke()}
+ x.font=`${11*d}px 'JetBrains Mono',monospace`;x.textBaseline='middle';
+ const ok=s=>s>=0&&s<=S.t&&s>S.t-N;
+ for(let ch=0;ch<6;ch++){const y0=ch*lh+lh*.25,y1=ch*lh+lh*.8;
+  x.fillStyle=CC[ch];x.fillText(NMS[ch],6*d,(y0+y1)/2);
+  x.strokeStyle=CC[ch];x.globalAlpha=ch%2?.7:1;x.lineWidth=1.4*d;x.beginPath();
+  for(let px=0;px<PW;px++){const a=Math.floor(start+px*spp),b=Math.max(a+1,Math.floor(start+(px+1)*spp));let hi=0,lo=0;
+   for(let s=a;s<b;s++){if(!ok(s))continue;if(gBuf[s%N]>>ch&1)hi=1;else lo=1;if(hi&&lo)break}
+   if(!hi&&!lo)continue;const X=L+px;
+   if(hi&&lo){x.moveTo(X+.5,y0);x.lineTo(X+.5,y1)}else{const y=hi?y0:y1;x.moveTo(X,y);x.lineTo(X+1,y)}}
+  x.stroke();x.globalAlpha=1;}
+ let mx=0.5;const st=Math.max(1,Math.floor(spp/4));
+ for(let s=Math.floor(start);s<end;s+=st)if(ok(s))mx=Math.max(mx,Math.abs(iBuf[s%N]));
+ const y0=6*lh+lh*.15,y1=8*lh-lh*.15;
+ x.fillStyle='#7CE38B';x.fillText('I',6*d,(y0+y1)/2);x.fillText(`${mx.toFixed(1)} A`,6*d,y0+6*d);
+ x.strokeStyle='#7CE38B';x.lineWidth=1.4*d;x.beginPath();let first=true;
+ for(let px=0;px<PW;px++){const s=Math.floor(start+px*spp);if(!ok(s))continue;const y=y1-(iBuf[s%N]/mx)*(y1-y0);if(first){x.moveTo(L+px,y);first=false}else x.lineTo(L+px,y)}
+ x.stroke();
+ const div=win/10,txt=div>=1000?`${div/1000} ms/div`:`${div} µs/div`;
+ x.fillStyle='rgba(255,255,255,.75)';x.textAlign='right';x.fillText(txt,W-8*d,10*d);x.textAlign='left';}
+function drawSpd(){
+ const [x,W,H,d]=fit($('spd'));x.fillStyle='#0D1210';x.fillRect(0,0,W,H);
+ const h=S.hist;let mx=100;for(const p of h)mx=Math.max(mx,p[0],p[1]);mx*=1.1;
+ x.font=`${11*d}px 'JetBrains Mono',monospace`;x.fillStyle='rgba(255,255,255,.6)';x.fillText(`${Math.round(mx)} rpm`,6*d,14*d);x.fillText('0',6*d,H-6*d);
+ const L=60*d,PW=W-L-8*d,yy=v=>H-6*d-(v/mx)*(H-24*d);
+ [[0,'#E2701F',[6*d,5*d]],[1,'#E9ECE7',[]]].forEach(([k,c,da])=>{x.strokeStyle=c;x.lineWidth=1.6*d;x.setLineDash(da);x.beginPath();
+  h.forEach((p,i)=>{const X=L+(i+2000-h.length)/2000*PW;i?x.lineTo(X,yy(p[k])):x.moveTo(X,yy(p[k]))});x.stroke()});x.setLineDash([]);}
+function readouts(){
+ $('rStep').textContent=S.step<0?'—':`${S.step+1} de 6`;
+ $('rDuty').textContent=S.step<0?'—':`${S.duty}/255 (${Math.round(S.duty/2.55)}%)`;
+ $('rPer').textContent=set.teste?'1 s':`${S.per} µs`;
+ $('rCmd').textContent=set.teste||S.parado?'—':Math.floor(60000000/(6*S.per*C.PP));
+ $('rRpm').textContent=Math.round(S.w*60/TAU);
+ $('rI').textContent=S.burnt?'curto':`${S.I.toFixed(2)} A`;
+ $('rSlip').textContent=S.slips;$('rBlk').textContent=S.blocked;
+ $('rT').textContent=`${(S.t/1e6).toFixed(2)} s`;
+ let st,bad=false;
+ if(S.burnt){st=`Ponte queimada: curto na fase ${'ABC'[S.burnt.f]}`;bad=true}
+ else if(!set.en)st='Desligado: pino 8 aberto';
+ else if(set.teste)st='Modo teste: 1 passo por segundo';
+ else if(S.t<S.block&&S.block-S.t>1000)st='Alinhando o rotor (300 ms)';
+ else st='Girando em malha aberta';
+ if(!S.burnt&&set.teste&&S.I>2){st+=' · corrente alta com motor parado';bad=true}
+ $('state').textContent=st;$('state').className='state'+(bad?' bad':'');
+ const o=$('over');o.className='over'+(S.burnt?' show':'');
+ o.textContent=S.burnt?`Curto na fase ${'ABC'[S.burnt.f]}: AH e AL conduziram juntos e a fonte ficou em curto. Na bancada real, a ponte queima aqui. Clique em Reiniciar.`:'';
+ if(dirty){const p=$('ser');p.textContent=S.ser.slice(-120).join('\n');p.scrollTop=p.scrollHeight;dirty=false}}
+let last=performance.now(),fc=0;
+function frame(now){const dtr=Math.min(50,now-last);last=now;
+ if(!paused&&!S.burnt){const n=Math.round(dtr*1000*speed);for(let k=0;k<n;k++){step();if(S.burnt)break}}
+ try{drawMotor();readouts();if(fc++%2===0){drawScope();drawSpd()}}catch(e){console.error(e)}
+ requestAnimationFrame(frame);}
+
+/* controles */
+$('en').onclick=()=>{set.en=!set.en;$('en').classList.toggle('on',set.en);$('en').textContent=set.en?'Pino 8: motor liberado':'Pino 8: aberto (desligado)'};
+$('pot').oninput=e=>{set.pot=+e.target.value;$('potO').textContent=set.pot};
+$('load').oninput=e=>{set.load=+e.target.value;$('loadO').textContent=`${set.load} mN·m`};
+$('spdSel').onchange=e=>speed=+e.target.value;
+$('teste').onchange=e=>{set.teste=e.target.checked;init()};
+$('prot').onchange=e=>{set.prot=e.target.checked;out(`[bancada] Lógica AND/NOT ${set.prot?'montada':'removida'}`)};
+$('inj').onclick=()=>{if(S.burnt)return;S.inj=S.t+50;S.blkLogged=false;out('[bancada] Bug injetado: AH e AL em HIGH por 50 µs')};
+$('reset').onclick=()=>{init();paused=false;$('pause').textContent='Pausar'};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Continuar':'Pausar'};
+set.teste=$('teste').checked;set.prot=$('prot').checked;set.pot=+$('pot').value;set.load=+$('load').value;speed=+$('spdSel').value;
+$('potO').textContent=set.pot;$('loadO').textContent=`${set.load} mN·m`;
+init();window.bancada={get S(){return S},set,step};requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Sobre o menu principal:
+
+Selecione a opção de Servidor de Votação para configurar a votação a ser feita
+
+Selecione a opção Cliente para Votação caso queira votar em uma votação já estabelecida

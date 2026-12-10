@@ -1,0 +1,6 @@
+Sobre a votação:
+
+Em "Pergunta", é possível ver o tema da votação
+Em "Selecione uma opção", clique na opção em que quer votar, não é possível votar sem selecionar nenhuma opção
+Em "Digite o CPF", insira o seu CPF, não é possível votar sem inserir o CPF
+Clique em "Votar" para seu voto ser computado

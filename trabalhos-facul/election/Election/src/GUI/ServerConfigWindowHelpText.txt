@@ -1,0 +1,7 @@
+Sobre a configuração do servidor:
+
+Na opção "Pergunta", escreva a pergunta ou tema (Ex: Presidente) que será base da votação
+Na opção "Máximo de votos", escreva a quantidade máxima de votos que a votação terá, escreva apenas o número inteiro (Ex: 5)
+Clique na opção "Adicionar Opção" para inserir uma opção de votação, após escrever, aperte ENTER para cadastrar a opção corretamente
+Clique na opção "Remover opção" e em uma opção já cadastrada para remover uma das opções da votação
+Clique na opção "Iniciar Servidor de Votação" para finalizar a configuração e iniciar o servidor de votação 
